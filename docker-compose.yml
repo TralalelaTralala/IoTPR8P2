@@ -1,0 +1,102 @@
+# Практична робота 8, частина 2 - тестування, моніторинг і експлуатація IoT-системи "Розумна парковка".
+#   Диспетчер і KPI (openHAB Basic UI): http://localhost:8089/basicui/app?sitemap=parking
+#   Карта парковки / застосунок водія:  http://localhost:8099/map, http://localhost:8099/driver
+#   Анкета юзабіліті-тесту:              http://localhost:8099/survey
+#   Пошта адміністратора (Mailpit):      http://localhost:8025
+# Інструменти тестування: docker compose --profile tools run --rm tools python tests/<скрипт>.py
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    container_name: iotpr8p2-mosquitto
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1886:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  openhab:
+    image: openhab/openhab:4.2.2
+    container_name: iotpr8p2-openhab
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports:
+      - "127.0.0.1:8089:8080"
+    environment:
+      USER_ID: "9001"
+      GROUP_ID: "9001"
+      CRYPTO_POLICY: "unlimited"
+      EXTRA_JAVA_OPTS: "-Duser.timezone=Europe/Kyiv"
+    volumes:
+      - ./openhab/conf:/openhab/conf
+      - openhab_userdata:/openhab/userdata
+      - openhab_addons:/openhab/addons
+
+  parking-sim:
+    build: ./simulator
+    image: iotpr8p2-sim
+    container_name: iotpr8p2-parking-sim
+    restart: unless-stopped
+    depends_on: [mosquitto, openhab]
+    ports:
+      - "127.0.0.1:8099:8098"
+    environment:
+      MQTT_HOST: mosquitto
+      OPENHAB_URL: "http://openhab:8080"
+      DAY_MINUTES: "20"            # 20 реальних хвилин = 1 доба парковки (x72)
+      TZ: "Europe/Kyiv"
+      OTA_BRICK: "B07"             # на цьому датчику прошивка 2.0 "не стартує" - перевірка автоматичного відкату
+    volumes:
+      - ./ota:/app/ota:ro          # репозиторій прошивок і конфігурацій OTA
+      - sim_data:/data             # відповіді анкети
+
+  alert-gateway:
+    build: ./alert-gateway
+    container_name: iotpr8p2-alert-gateway
+    restart: unless-stopped
+    depends_on: [mailpit]
+    ports:
+      - "127.0.0.1:8095:8095"      # журнал алертів: http://localhost:8095/alerts
+    environment:
+      TZ: "Europe/Kyiv"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      ADMIN_EMAIL: "admin@parking.local"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
+      PUSHOVER_TOKEN: "${PUSHOVER_TOKEN:-}"
+      PUSHOVER_USER: "${PUSHOVER_USER:-}"
+    volumes:
+      - alert_data:/data
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: iotpr8p2-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # Тести, стрес-тест і OTA-розгортання запускаються в тій самій мережі, що й система
+  tools:
+    image: iotpr8p2-sim
+    profiles: [tools]
+    working_dir: /work
+    environment:
+      MQTT_HOST: mosquitto
+      OPENHAB_URL: "http://openhab:8080"
+      SIM_URL: "http://parking-sim:8098"
+      ALERTS_URL: "http://alert-gateway:8095"
+      MAILPIT_URL: "http://mailpit:8025"
+      PYTHONUNBUFFERED: "1"
+      TZ: "Europe/Kyiv"
+    volumes:
+      - ./tests:/work/tests
+      - ./ota:/work/ota
+      - ./results:/work/results
+
+volumes:
+  mosquitto_data:
+  openhab_userdata:
+  openhab_addons:
+  sim_data:
+  alert_data:

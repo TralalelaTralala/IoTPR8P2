@@ -1,0 +1,23 @@
+{
+ "devices": 35,
+ "rate_per_device": 5.0,
+ "duration_s": 45.0,
+ "offered_msg_s": 175.0,
+ "sent": 7871,
+ "acked": 7871,
+ "loss_pct": 0.0,
+ "throughput_msg_s": 174.8,
+ "lat_p50_ms": 1.7,
+ "lat_p95_ms": 2.6,
+ "lat_p99_ms": 30.4,
+ "lat_max_ms": 46.7,
+ "lat_mean_ms": 2.3,
+ "rest_p50_ms": 2.7,
+ "rest_max_ms": 41.3,
+ "openhab_counted": 7871,
+ "main_devices_online_min": 33,
+ "rule_ms_main_sensors": 0.62,
+ "cpu_avg_pct": 46.0,
+ "cpu_max_pct": 99.7,
+ "mem_max_mib": 1532
+}

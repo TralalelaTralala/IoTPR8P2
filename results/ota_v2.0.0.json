@@ -1,0 +1,108 @@
+[
+ {
+  "wave": "canary",
+  "devices": [
+   "A01",
+   "B01",
+   "E01"
+  ],
+  "ok": [
+   "A01",
+   "B01",
+   "E01"
+  ],
+  "failed": {},
+  "fail_rate": 0.0,
+  "max_fail": 0.0,
+  "new_invalid": 0.0,
+  "avg_s": 10.0,
+  "passed": true
+ },
+ {
+  "wave": "wave-2",
+  "devices": [
+   "A02",
+   "A04",
+   "A06",
+   "A08",
+   "A10",
+   "A12",
+   "A14",
+   "A16",
+   "B03",
+   "B05",
+   "B07",
+   "E02",
+   "E04"
+  ],
+  "ok": [
+   "A02",
+   "A04",
+   "A06",
+   "A08",
+   "A10",
+   "A12",
+   "A14",
+   "A16",
+   "B03",
+   "B05",
+   "E02",
+   "E04"
+  ],
+  "failed": {
+   "B07": "rolled_back: нова прошивка не стартувала, bootloader повернув банк A"
+  },
+  "fail_rate": 7.7,
+  "max_fail": 20.0,
+  "new_invalid": 0.0,
+  "avg_s": 10.0,
+  "passed": true
+ },
+ {
+  "wave": "wave-3",
+  "devices": [
+   "A03",
+   "A05",
+   "A07",
+   "A09",
+   "A11",
+   "A13",
+   "A15",
+   "B02",
+   "B04",
+   "B06",
+   "B08",
+   "E03",
+   "D01",
+   "D02",
+   "GATE_IN",
+   "GATE_OUT",
+   "DISPLAY"
+  ],
+  "ok": [
+   "A03",
+   "A05",
+   "A07",
+   "A09",
+   "A11",
+   "A13",
+   "A15",
+   "B02",
+   "B04",
+   "B06",
+   "B08",
+   "E03",
+   "D01",
+   "D02",
+   "GATE_IN",
+   "GATE_OUT",
+   "DISPLAY"
+  ],
+  "failed": {},
+  "fail_rate": 0.0,
+  "max_fail": 20.0,
+  "new_invalid": 0.0,
+  "avg_s": 10.0,
+  "passed": true
+ }
+]

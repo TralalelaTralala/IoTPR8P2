@@ -1,0 +1,9 @@
+// RRD4j: історія заповненості, вільних місць, виручки і KPI системи для графіків і трендів (крок 1 хв)
+Strategies {
+    everyMinute : "0 * * * * ?"
+    default = everyChange
+}
+Items {
+    gHistory*, gChartHealth* : strategy = everyChange, everyMinute, restoreOnStartup
+    gKPI*                    : strategy = everyChange, everyMinute, restoreOnStartup
+}

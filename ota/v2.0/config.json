@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "released": "2026-12-15",
+  "payload_schema": 2,
+  "heartbeat_s": 45,
+  "detection": {
+    "threshold_uT": 35,
+    "debounce_s": 5
+  },
+  "radio": {
+    "tx_power_dbm": 14,
+    "adaptive_data_rate": true
+  },
+  "report": [
+    "occ (0/1)",
+    "bat_mv (mV)",
+    "rssi",
+    "temp_c",
+    "seq"
+  ],
+  "changes": [
+    "компактніший JSON схеми v2: occ 0/1, напруга в мілівольтах (ціле число)",
+    "температура корпусу temp_c - для діагностики (перегрів, замерзання)",
+    "лічильник seq - сервер бачить втрачені повідомлення",
+    "heartbeat 30 -> 45 с і adaptive data rate - на ~30 % менше радіоефіру, довше живе батарея",
+    "debounce 2 -> 5 с - менше хибних перемикань (брязкоту) від машин, що проїжджають повз"
+  ]
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Архітектура Паркуйся</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1600px; height: 720px; background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; position: relative; overflow: hidden; }
+  h1 { position: absolute; left: 50px; top: 28px; margin: 0; font-size: 34px; color: #fff; }
+  h1 span { color: #94a3b8; font-weight: 400; font-size: 22px; margin-left: 12px; }
+  .col { position: absolute; top: 110px; height: 540px; border-radius: 18px; border: 2px dashed #334155; padding: 46px 18px 18px; }
+  .col > .t { position: absolute; top: 12px; left: 18px; font-size: 15px; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase; }
+  .box { background: #1e293b; border: 2px solid #475569; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 16px; line-height: 1.4; }
+  .box b { display: block; font-size: 19px; color: #fff; margin-bottom: 2px; }
+  .box small { color: #94a3b8; font-size: 14px; }
+  .dev .box { border-color: #f59e0b; }
+  .gw .box { border-color: #22c55e; }
+  .be .box { border-color: #3b82f6; }
+  .ui .box { border-color: #a855f7; }
+  .arrow { position: absolute; color: #cbd5e1; top: 330px !important; font-size: 14px; text-align: center; line-height: 1.3; }
+  .arrow .line { height: 3px; background: #64748b; position: relative; margin: 4px 0; }
+  .arrow .line::after { content: ''; position: absolute; right: -2px; top: -6px; border-left: 12px solid #64748b; border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+  .arrow .line.both::before { content: ''; position: absolute; left: -2px; top: -6px; border-right: 12px solid #64748b; border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+  .legend { position: absolute; left: 50px; bottom: 18px; font-size: 14px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<h1>«Паркуйся»: архітектура системи <span>прототип: openHAB 4.2 + MQTT + емулятор пристроїв</span></h1>
+
+<div class="col dev" style="left:40px; width:330px"><div class="t">Пристрої на майданчику</div>
+  <div class="box"><b>Датчики місць x 30</b>магнітометр, батарея 5 років<br><small>LoRaWAN / NB-IoT · подія + heartbeat 30 с</small></div>
+  <div class="box"><b>Шлагбаум в'їзду</b>ANPR-камера + контролер<br><small>запит на в'їзд, автономний режим 6 с</small></div>
+  <div class="box"><b>Шлагбаум виїзду</b>ANPR-камера<br><small>подія виїзду з номером</small></div>
+  <div class="box"><b>LED-табло</b>вільні місця по зонах A, B, E, D</div>
+</div>
+
+<div class="arrow" style="left:380px; top:370px; width:120px">радіо, MQTT<div class="line both"></div>JSON, QoS 1</div>
+
+<div class="col gw" style="left:510px; width:260px"><div class="t">Gateway</div>
+  <div class="box"><b>LoRaWAN-шлюз</b>+ network server<br><small>у прототипі - емулятор</small></div>
+  <div class="box"><b>MQTT-брокер</b>Mosquitto<br><small>parking/lot1/...<br>retained-стан місць, LWT</small></div>
+</div>
+
+<div class="arrow" style="left:780px; top:370px; width:110px">MQTT binding<div class="line both"></div>trigger-канали</div>
+
+<div class="col be" style="left:900px; width:330px"><div class="t">Backend: openHAB 4.2</div>
+  <div class="box"><b>Правила (JS Scripting)</b>рішення шлагбаума<br>тариф і оплата<br>бронювання<br>вільні місця і табло<br>тривоги, статистика доби</div>
+  <div class="box"><b>Items</b>150 для місць + зони, сесії,<br>виручка, броні, тривоги</div>
+  <div class="box"><b>RRD4j</b>історія заповненості й виручки</div>
+</div>
+
+<div class="arrow" style="left:1240px; top:370px; width:100px">Basic UI,<div class="line both"></div>REST</div>
+
+<div class="col ui" style="left:1350px; width:220px"><div class="t">Інтерфейси</div>
+  <div class="box"><b>Диспетчерська</b>sitemap: стан, оплата, броні, тривоги, графіки</div>
+  <div class="box"><b>Карта майданчика</b>колір кожного місця, події</div>
+  <div class="box"><b>Застосунок водія</b>PWA: вільні місця, бронювання</div>
+</div>
+
+<div class="legend">Потік в'їзду: камера -> gate/entry/request -> openHAB (бронь? місце для цього типу авто?) -> gate/entry/cmd -> шлагбаум · датчик -> spot/&lt;id&gt;/state -> openHAB -> display -> табло</div>
+</body>
+</html>

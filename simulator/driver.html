@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Паркуйся - застосунок водія</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e2e8f0; font:15px/1.4 "Segoe UI",Roboto,Arial,sans-serif; display:flex; justify-content:center; padding:16px; }
+  .phone { width:360px; min-height:680px; background:#fff; border-radius:28px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; border:8px solid #0f172a; }
+  .top { background:#2563eb; color:#fff; padding:18px 18px 14px; }
+  .top h1 { margin:0; font-size:20px; } .top div { opacity:.85; font-size:13px; }
+  .body { padding:14px 16px; }
+  .zone { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:12px; background:#f1f5f9; margin-bottom:8px; }
+  .zone b { font-size:20px; } .zone .n { color:#475569; font-size:13px; }
+  .ok b { color:#16a34a; } .low b { color:#ea580c; } .none b { color:#dc2626; }
+  label { display:block; font-size:13px; color:#475569; margin:12px 0 4px; }
+  select, input { width:100%; font:inherit; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; }
+  button { width:100%; margin-top:14px; padding:12px; font:inherit; font-weight:600; color:#fff; background:#2563eb; border:0; border-radius:12px; cursor:pointer; }
+  .msg { margin-top:12px; padding:10px 12px; border-radius:10px; background:#dcfce7; color:#166534; display:none; font-size:14px; }
+  .tariff { margin-top:14px; font-size:13px; color:#475569; background:#f8fafc; border-radius:10px; padding:10px 12px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top"><h1>Паркуйся · lot1</h1><div id="clock">-</div></div>
+  <div class="body">
+    <div id="zones"></div>
+    <label for="spot">Вільне місце</label>
+    <select id="spot"></select>
+    <label for="plate">Номер авто</label>
+    <input id="plate" value="AA7777PP">
+    <button onclick="reserve()">Забронювати на 30 хв</button>
+    <div class="msg" id="msg"></div>
+    <div class="tariff"><b>Тариф:</b> перші 15 хв - безкоштовно, далі 15 грн за кожні 30 хв, не більше 200 грн за добу.
+      Бронювання - 20 грн. Зарядка - 8 грн/кВт·год. Місця ♿ - безкоштовно з дозволом.</div>
+  </div>
+</div>
+<script>
+async function tick() {
+  let s;
+  try { s = await (await fetch('/api/state')).json(); } catch { return; }
+  document.getElementById('clock').textContent = 'час парковки ' + s.sim_time;
+  document.getElementById('zones').innerHTML = Object.entries(s.zones).map(([z, i]) => {
+    const f = s.free[z], cls = f === 0 ? 'none' : f <= Math.ceil(i.total * 0.2) ? 'low' : 'ok';
+    return `<div class="zone ${cls}"><div>Зона ${z}<div class="n">${i.name}</div></div><b>${f}</b></div>`;
+  }).join('');
+  const sel = document.getElementById('spot'), keep = sel.value;
+  const free = Object.entries(s.spots).filter(([, v]) => !v.occupied && !v.reserved && !v.offline).map(([id]) => id);
+  sel.innerHTML = free.map((id) => `<option ${id === keep ? 'selected' : ''}>${id}</option>`).join('');
+}
+async function reserve(arrive) {
+  const spot = document.getElementById('spot').value, plate = document.getElementById('plate').value;
+  const r = await fetch('/api/reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ spot, plate, arrive: !!arrive }) });
+  const m = document.getElementById('msg');
+  m.style.display = 'block';
+  m.textContent = r.ok ? `Місце ${spot} заброньовано для ${plate}. Утримується 30 хв.` : 'Не вдалося забронювати';
+  tick();
+}
+tick(); setInterval(tick, 1500);
+</script>
+</body>
+</html>

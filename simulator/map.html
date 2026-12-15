@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта парковки</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#e2e8f0; --mut:#94a3b8;
+          --free:#16a34a; --occ:#dc2626; --res:#eab308; --off:#64748b; --vio:#f97316; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif; padding:16px; }
+  header { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  h1 { font-size:20px; margin:0 12px 0 0; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:4px 12px; color:var(--mut); }
+  .pill b { color:var(--text); }
+  .board { font-family:Consolas,monospace; background:#000; color:#22c55e; border:2px solid #14532d; border-radius:8px; padding:6px 14px; font-size:18px; letter-spacing:1px; }
+  .lot { display:grid; grid-template-columns: 1fr 300px; gap:16px; }
+  @media (max-width: 900px) { .lot { grid-template-columns: 1fr; } }
+  .zone { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+  .zone h2 { font-size:14px; margin:0 0 8px; color:var(--mut); font-weight:500; }
+  .zone h2 b { color:var(--text); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  .spot { width:62px; height:78px; border-radius:6px; border:2px solid transparent; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+          padding:4px 2px; font-size:12px; position:relative; transition:background .4s; }
+  .spot .id { font-weight:700; font-size:13px; }
+  .spot .pl { font-family:Consolas,monospace; font-size:10px; }
+  .spot .car { font-size:22px; line-height:1; }
+  .free { background:rgba(22,163,74,.2); border-color:var(--free); }
+  .occ { background:rgba(220,38,38,.22); border-color:var(--occ); }
+  .res { background:rgba(234,179,8,.2); border-color:var(--res); }
+  .off { background:rgba(100,116,139,.25); border-color:var(--off); border-style:dashed; }
+  .vio { box-shadow:0 0 0 3px var(--vio); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; color:var(--mut); margin:4px 0 12px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+  .side { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .side h3 { margin:0 0 8px; font-size:14px; }
+  .ev { font-family:Consolas,monospace; font-size:12px; color:var(--mut); padding:2px 0; border-bottom:1px solid #1f2a3d; }
+  .ev:first-child { color:var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Розумна парковка · lot1</h1>
+  <span class="pill">час парковки <b id="clock">-</b></span>
+  <span class="pill">на парковці <b id="onsite">-</b></span>
+  <span class="pill">відмов на в'їзді <b id="away">-</b></span>
+  <span class="board" id="board">-</span>
+</header>
+<div class="legend">
+  <span><i style="background:var(--free)"></i>вільне</span><span><i style="background:var(--occ)"></i>зайняте</span>
+  <span><i style="background:var(--res)"></i>заброньоване</span><span><i style="background:var(--off)"></i>датчик без зв'язку</span>
+</div>
+<div class="lot">
+  <div id="zones"></div>
+  <div class="side"><h3>Події</h3><div id="events"></div></div>
+</div>
+<script>
+const icon = { A: '🚗', B: '🚙', E: '🔌', D: '♿' };
+async function tick() {
+  let s;
+  try { s = await (await fetch('/api/state')).json(); } catch { return; }
+  document.getElementById('clock').textContent = s.sim_time;
+  document.getElementById('onsite').textContent = s.on_site;
+  document.getElementById('away').textContent = s.turned_away;
+  document.getElementById('board').textContent = s.display;
+  document.getElementById('zones').innerHTML = Object.entries(s.zones).map(([z, info]) => {
+    const spots = Object.entries(s.spots).filter(([id]) => id[0] === z);
+    return `<div class="zone"><h2>Зона ${z} · ${info.name} · вільно <b>${s.free[z]}</b> з ${info.total}</h2><div class="row">` +
+      spots.map(([id, v]) => {
+        const cls = v.offline ? 'off' : v.occupied ? 'occ' : v.reserved ? 'res' : 'free';
+        const label = v.offline ? 'offline' : v.occupied ? v.plate : v.reserved ? 'бронь' : '';
+        const car = v.occupied ? (z === 'E' ? '🔌' : '🚗') : (z === 'D' ? '♿' : z === 'E' ? '⚡' : '');
+        return `<div class="spot ${cls} ${v.violation ? 'vio' : ''}" title="${id} ${v.occupied ? v.minutes + ' хв' : ''} · батарея ${v.battery} В · RSSI ${v.rssi}">
+          <span class="id">${id}</span><span class="car">${car}</span><span class="pl">${label}</span></div>`;
+      }).join('') + '</div></div>';
+  }).join('');
+  document.getElementById('events').innerHTML = s.events.map((e) => `<div class="ev">${e}</div>`).join('');
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

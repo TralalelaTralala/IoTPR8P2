@@ -1,0 +1,54 @@
+// Розумна парковка lot1 - основні items (стан місць - у parking_spots.items).
+
+Group gSpots       "Усі місця"
+Group gSpotState   "Стан місць"
+Group gSpotBattery "Батареї датчиків"
+Group gSpotRSSI    "Радіосигнал датчиків"
+Group gSpotOnline  "Зв'язок датчиків"
+Group gSpotRes     "Бронювання місць"
+Group gHistory     "Історія"
+Group gChartFree   "Вільні місця по зонах"
+Group gChartMoney  "Виручка і сесії"
+
+// ---------------- стан парковки ----------------
+String Sim_Time        "Час парковки (ISO) [%s]"          <time>     { channel="mqtt:topic:mosquitto:parking:clock" }
+String Sim_Time_Text   "Час на майданчику [%s]"           <time>
+String Sim_Status      "Емулятор пристроїв [%s]"          <network>  { channel="mqtt:topic:mosquitto:parking:simStatus" }
+String Entry_Display   "Табло на в'їзді [%s]"             <screen>   { channel="mqtt:topic:mosquitto:parking:display" }
+Number Turned_Away     "Відмов на в'їзді (за весь час) [%d]" <error> { channel="mqtt:topic:mosquitto:parking:turnedAway" }
+
+Number Free_Total      "Вільно всього [%d з 30]"          <parking>  (gHistory, gChartFree)
+Number Free_A          "Зона A, загальна [%d з 16]"       <parking>  (gHistory, gChartFree)
+Number Free_B          "Зона B, накриття [%d з 8]"        <parking>  (gHistory, gChartFree)
+Number Free_E          "Зона E, електромобілі [%d з 4]"   <parking>   (gHistory, gChartFree)
+Number Free_D          "Зона D, людей з інвалідністю [%d з 2]" <parking> (gHistory, gChartFree)
+Number Occupancy_Pct   "Заповненість [%d %%]"            <line>     (gHistory)
+Number Cars_On_Site    "Машин на парковці [%d]"           <parking>  (gHistory)
+
+// ---------------- сесії і гроші ----------------
+Number Sessions_Today   "Сесій за добу [%d]"              <line>     (gHistory, gChartMoney)
+Number Revenue_Today    "Виручка за добу [%.0f грн]"      <price>    (gHistory, gChartMoney)
+Number Revenue_Prev     "Виручка за попередню добу [%.0f грн]" <price> (gHistory)
+Number Avg_Duration     "Середня тривалість [%.0f хв]"    <time>     (gHistory)
+Number Entries_Today    "В'їздів за добу [%d]"            <line>     (gHistory)
+Number Denied_Today     "Відмов на в'їзді за добу [%d]"   <error>    (gHistory)
+String Last_Session     "Остання сесія [%s]"              <text>
+Number Last_Fee         "Остання оплата [%.0f грн]"       <price>
+
+// ---------------- бронювання ----------------
+String Reserve_Request  "Запит бронювання (місце|номер)"  <lock>
+String Reserve_Spot     "Місце для бронювання"            <lock>
+String Reserve_Plate    "Номер авто"                      <lock>
+Switch Reserve_Go       "Забронювати"                     <lock>
+String Reserve_Result   "Результат бронювання [%s]"       <lock>
+String Reserve_Active   "Активні броні [%s]"              <lock>
+Number Reservations_Today "Бронювань за добу [%d]"        <lock>     (gHistory)
+Number NoShow_Today     "Не приїхали за бронею [%d]"      <lock>     (gHistory)
+
+// ---------------- тривоги ----------------
+Switch Alert_Full       "Парковка майже заповнена (>= 90 %) [MAP(alert.map):%s]" <siren> (gHistory)
+Switch Alert_Sensor     "Датчики без зв'язку [MAP(alert.map):%s]"   <siren>  (gHistory)
+Switch Alert_Battery    "Низький заряд датчиків [MAP(alert.map):%s]" <battery> (gHistory)
+Switch Alert_Overstay   "Довга стоянка > 8 год [MAP(alert.map):%s]" <siren>  (gHistory)
+String Alert_Details    "Деталі [%s]"                     <text>
+String Event_Log        "Журнал [%s]"                     <text>

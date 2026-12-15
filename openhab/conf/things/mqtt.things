@@ -1,0 +1,18 @@
+// MQTT: брокер Mosquitto і "віртуальні пристрої" парковки.
+// Датчики місць, шлагбауми, табло, OTA і стрес-пристрої читаються trigger-каналами з шаблонами топіків;
+// розбір JSON і логіка - у правилах automation/js/parking.js і monitoring.js.
+Bridge mqtt:broker:mosquitto "Mosquitto" [ host="mosquitto", port=1883, clientID="openhab-parking", secure=false, lwtTopic="parking/lot1/openhab/status", lwtMessage="offline", lwtRetain=true, birthTopic="parking/lot1/openhab/status", birthMessage="online", birthRetain=true ] {
+    Thing topic parking "Парковка lot1" {
+        Channels:
+            Type string  : spotEvents   "Датчики місць"       [ stateTopic="parking/lot1/spot/+/state", trigger=true ]
+            Type string  : deviceStatus "Heartbeat пристроїв" [ stateTopic="parking/lot1/device/+/status", trigger=true ]
+            Type string  : otaStatus    "Статус OTA"          [ stateTopic="parking/lot1/device/+/ota/status", trigger=true ]
+            Type string  : entryRequest "Запит на в'їзд"      [ stateTopic="parking/lot1/gate/entry/request", trigger=true ]
+            Type string  : exitEvent    "Виїзд"               [ stateTopic="parking/lot1/gate/exit", trigger=true ]
+            Type string  : clock        "Час парковки"        [ stateTopic="parking/lot1/clock" ]
+            Type number  : turnedAway   "Не знайшли місця"    [ stateTopic="parking/lot1/stats/turned_away" ]
+            Type string  : simStatus    "Стан симулятора"     [ stateTopic="parking/lot1/sim/status" ]
+            Type string  : display      "Табло на в'їзді"     [ stateTopic="parking/lot1/display", commandTopic="parking/lot1/display", retained=true ]
+            Type string  : stressEvents "Стрес-тест"          [ stateTopic="parking/stress/+/telemetry", trigger=true ]
+    }
+}

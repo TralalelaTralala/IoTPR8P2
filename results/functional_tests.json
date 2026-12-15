@@ -1,0 +1,416 @@
+[
+ {
+  "id": "TC-01",
+  "kind": "use case UC-1",
+  "scenario": "Порожня парковка: табло і зведення",
+  "expected": "Free_Total=30, табло 'ВІЛЬНО 30 | A:16 B:8 E:4 D:2'",
+  "actual": "30, ВІЛЬНО 30 | A:16 B:8 E:4 D:2",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-02",
+  "kind": "use case UC-1",
+  "scenario": "Машина стає на A01",
+  "expected": "Spot_A01=ON, Free_A 16->15, Free_Total 30->29",
+  "actual": "A01=ON, Free_A=15, Free_Total=29",
+  "status": "PASS",
+  "seconds": 5.1
+ },
+ {
+  "id": "TC-03",
+  "kind": "use case UC-1",
+  "scenario": "Машина звільняє A01",
+  "expected": "Spot_A01=OFF, Free_Total=30",
+  "actual": "A01=OFF, Free_Total=30",
+  "status": "PASS",
+  "seconds": 5.1
+ },
+ {
+  "id": "TC-04",
+  "kind": "use case UC-2",
+  "scenario": "В'їзд звичайного авто, місця є",
+  "expected": "action=open менше ніж за 1 с",
+  "actual": "open (підходить вільних 24)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-05",
+  "kind": "use case UC-2",
+  "scenario": "Після в'їзду машина займає місце, openHAB бачить його зайнятим",
+  "expected": "Spot_<місце>=ON",
+  "actual": "місце B06: ON",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-06",
+  "kind": "use case UC-3",
+  "scenario": "Виїзд машини через шлагбаум",
+  "expected": "сесія закрита, Last_Session з номером TT0001AA",
+  "actual": "TT0001AA, B06, 0 год 5 хв: 0 грн (паркування 0)",
+  "status": "PASS",
+  "seconds": 2.0
+ },
+ {
+  "id": "TC-07",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка рівно 15 хв (межа безкоштовного часу)",
+  "expected": "0 грн, виручка +0",
+  "actual": "0 грн, виручка +0",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-08",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка 16 хв (перша хвилина платного часу)",
+  "expected": "15 грн, виручка +15",
+  "actual": "15 грн, виручка +15",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-09",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка 30 хв (межа першого блоку)",
+  "expected": "15 грн, виручка +15",
+  "actual": "15 грн, виручка +15",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-10",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка 31 хв (початок другого блоку)",
+  "expected": "30 грн, виручка +30",
+  "actual": "30 грн, виручка +30",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-11",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка 10 год (добовий максимум 200 грн)",
+  "expected": "200 грн, виручка +200",
+  "actual": "200 грн, виручка +200",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-12",
+  "kind": "межа тарифу",
+  "scenario": "Стоянка 24 год 30 хв (доба + блок)",
+  "expected": "215 грн, виручка +215",
+  "actual": "215 грн, виручка +215",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-13",
+  "kind": "межа тарифу",
+  "scenario": "Електромобіль 60 хв на E01 (стоянка + зарядка 7 кВт·год)",
+  "expected": "86 грн, виручка +86",
+  "actual": "86 грн, виручка +86",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-14",
+  "kind": "межа тарифу",
+  "scenario": "Авто з дозволом на місці D, 3 год (безкоштовно)",
+  "expected": "0 грн, виручка +0",
+  "actual": "0 грн, виручка +0",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-15",
+  "kind": "межа тарифу",
+  "scenario": "Звичайне авто на місці D, 3 год (платить за тарифом)",
+  "expected": "90 грн, виручка +90",
+  "actual": "90 грн, виручка +90",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-16",
+  "kind": "use case UC-4",
+  "scenario": "Бронювання вільного місця E02",
+  "expected": "Spot_E02_Res='AA1234BC до ..', Free_E 4->3, місце жовте на карті",
+  "actual": "AA1234BC до 02:16, Free_E=3, sim reserved=AA1234BC",
+  "status": "PASS",
+  "seconds": 4.1
+ },
+ {
+  "id": "TC-17",
+  "kind": "use case UC-4",
+  "scenario": "Приїзд водія з бронню",
+  "expected": "action=open, reason='бронь'",
+  "actual": "open (бронь)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-18",
+  "kind": "use case UC-4",
+  "scenario": "Бронь виконана, коли водій став на своє місце",
+  "expected": "Spot_E02_Res='-', журнал 'виконана'",
+  "actual": "-, журнал: 01:58 бронь E02 (AA1234BC) виконана - авто на місці | 01:46 ",
+  "status": "PASS",
+  "seconds": 4.0
+ },
+ {
+  "id": "TC-19",
+  "kind": "edge case",
+  "scenario": "Бронювання зайнятого місця (edge case)",
+  "expected": "відхилено, бронь не створена",
+  "actual": "01:58 бронь відхилено: E02 зайняте або вже заброньоване | 01:58 бронь ",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "TC-20",
+  "kind": "edge case",
+  "scenario": "Бронювання неіснуючого місця Z99 (edge case)",
+  "expected": "відхилено: невірні дані",
+  "actual": "02:04 бронь відхилено: невірні дані \"Z99\" \"BB0000BB\" | 01:58 бронь від",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "TC-21",
+  "kind": "use case UC-4",
+  "scenario": "Водій не приїхав: бронь знімається через 30 хв часу парковки (~25 с)",
+  "expected": "бронь скасована, NoShow_Today+1",
+  "actual": "Spot_E03_Res=-, NoShow=1",
+  "status": "PASS",
+  "seconds": 25.7
+ },
+ {
+  "id": "TC-22",
+  "kind": "use case UC-6",
+  "scenario": "Загальні місця A/B зайняті, приїздить звичайне авто",
+  "expected": "deny 'загальні місця зайняті'",
+  "actual": "deny (загальні місця зайняті)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-23",
+  "kind": "use case UC-6",
+  "scenario": "Загальні зайняті, приїздить електромобіль (є місця E)",
+  "expected": "open",
+  "actual": "open (підходить вільних 4)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-24",
+  "kind": "межа порогу",
+  "scenario": "Заповненість 26/30 = 87 % (нижче порогу 90 %)",
+  "expected": "Alert_Full=OFF",
+  "actual": "87 %, Alert_Full=OFF",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-25",
+  "kind": "межа порогу",
+  "scenario": "Заповненість 27/30 = 90 % (рівно поріг)",
+  "expected": "Alert_Full=ON, алерт адміністратору",
+  "actual": "90 %, Alert_Full=ON",
+  "status": "PASS",
+  "seconds": 4.0
+ },
+ {
+  "id": "TC-26",
+  "kind": "use case UC-6",
+  "scenario": "Парковка звільнилась",
+  "expected": "Alert_Full=OFF",
+  "actual": "Alert_Full=OFF, вільно 30",
+  "status": "PASS",
+  "seconds": 5.0
+ },
+ {
+  "id": "TC-27",
+  "kind": "межа датчика",
+  "scenario": "Напруга батареї 3.0 В",
+  "expected": "прийнято",
+  "actual": "Battery item=3.0, карантин +0",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-28",
+  "kind": "межа порогу",
+  "scenario": "Напруга 3.00 В - межа низького заряду (тривога, якщо < 3.0)",
+  "expected": "Alert_Battery=OFF",
+  "actual": "Alert_Battery=OFF",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "TC-29",
+  "kind": "межа порогу",
+  "scenario": "Напруга 2.99 В",
+  "expected": "Alert_Battery=ON",
+  "actual": "Alert_Battery=ON",
+  "status": "PASS",
+  "seconds": 2.5
+ },
+ {
+  "id": "TC-30",
+  "kind": "межа датчика",
+  "scenario": "Напруга батареї 2.0 В",
+  "expected": "прийнято",
+  "actual": "Battery item=2.0, карантин +0",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-31",
+  "kind": "межа датчика",
+  "scenario": "Напруга батареї 1.99 В",
+  "expected": "відкинуто (карантин), item не змінено",
+  "actual": "Battery item=2.0, карантин +1",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-32",
+  "kind": "межа датчика",
+  "scenario": "Напруга батареї 4.2 В",
+  "expected": "прийнято",
+  "actual": "Battery item=4.2, карантин +0",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-33",
+  "kind": "межа датчика",
+  "scenario": "Напруга батареї 4.21 В",
+  "expected": "відкинуто (карантин), item не змінено",
+  "actual": "Battery item=4.2, карантин +1",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-34",
+  "kind": "межа датчика",
+  "scenario": "RSSI -30 dBm",
+  "expected": "прийнято",
+  "actual": "RSSI item=-30, карантин +0",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-35",
+  "kind": "межа датчика",
+  "scenario": "RSSI -29 dBm",
+  "expected": "відкинуто (карантин)",
+  "actual": "RSSI item=-30, карантин +1",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-36",
+  "kind": "межа датчика",
+  "scenario": "RSSI -140 dBm",
+  "expected": "прийнято",
+  "actual": "RSSI item=-140, карантин +0",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-37",
+  "kind": "межа датчика",
+  "scenario": "RSSI -141 dBm",
+  "expected": "відкинуто (карантин)",
+  "actual": "RSSI item=-140, карантин +1",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-38",
+  "kind": "edge case",
+  "scenario": "Пошкоджений JSON від датчика A07",
+  "expected": "відкинуто, стан місця не змінився, аномалія 'некоректний JSON'",
+  "actual": "карантин +1, Spot_A07 OFF->OFF, 16:31 A07: некоректний JSON (повідомлення відкинуто)",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-39",
+  "kind": "edge case",
+  "scenario": "Повідомлення від невідомого пристрою Z99",
+  "expected": "відкинуто, аномалія 'невідоме місце'",
+  "actual": "16:31 Z99: невідоме місце \"Z99\" (повідомлення відкинуто)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-40",
+  "kind": "edge case",
+  "scenario": "Стан місця не 0/1 ('maybe')",
+  "expected": "відкинуто",
+  "actual": "16:31 A08: стан місця не 0/1: \"maybe\" (повідомлення відкинуто)",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-41",
+  "kind": "сумісність v1/v2",
+  "scenario": "Повідомлення схеми v2 (прошивка 2.0: мВ, occ 0/1)",
+  "expected": "Battery=3.456 В, Spot_A10=ON, FW=2.0.0",
+  "actual": "3.456 В, ON, FW=2.0.0",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-42",
+  "kind": "edge case",
+  "scenario": "Виїзд з часом раніше за в'їзд (збій годинника)",
+  "expected": "тривалість 0 хв, 0 грн, без помилки",
+  "actual": "GHOST01AA, B03, 0 год 0 хв: 0 грн (паркування 0)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "TC-43",
+  "kind": "межа heartbeat",
+  "scenario": "Датчик A09 (heartbeat 45 с) мовчить 120 с - менше порогу 135 с",
+  "expected": "ще на зв'язку (ON)",
+  "actual": "Spot_A09_Online=ON",
+  "status": "PASS",
+  "seconds": 120.0
+ },
+ {
+  "id": "TC-44",
+  "kind": "use case UC-5",
+  "scenario": "Датчик A09 мовчить довше порогу 135 с",
+  "expected": "OFF не пізніше ніж за 145 с, 'A09' у Dev_Offline_List",
+  "actual": "Online=OFF, offline: A09, через 139 с",
+  "status": "PASS",
+  "seconds": 138.6
+ },
+ {
+  "id": "TC-45",
+  "kind": "use case UC-5",
+  "scenario": "Місце з датчиком без зв'язку не рахується вільним",
+  "expected": "Free_A=15 (A09 не враховано)",
+  "actual": "Free_A=15",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "TC-46",
+  "kind": "use case UC-5",
+  "scenario": "Датчик A09 знову на зв'язку",
+  "expected": "ON, алерт 'ВІДНОВЛЕНО'",
+  "actual": "Online=ON, 16:34 ✅ A09 знову на зв'язку",
+  "status": "PASS",
+  "seconds": 0.5
+ }
+]

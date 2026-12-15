@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "released": "2026-10-01",
+  "payload_schema": 1,
+  "heartbeat_s": 30,
+  "detection": {
+    "threshold_uT": 40,
+    "debounce_s": 2
+  },
+  "radio": {
+    "tx_power_dbm": 14,
+    "adaptive_data_rate": false
+  },
+  "report": [
+    "occupied",
+    "battery (V)",
+    "rssi"
+  ]
+}

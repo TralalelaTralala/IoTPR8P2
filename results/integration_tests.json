@@ -1,0 +1,173 @@
+[
+ {
+  "id": "IT-01a",
+  "kind": "пристрій-openHAB-пристрій",
+  "scenario": "Шлагбаум -> MQTT -> openHAB (рішення) -> MQTT -> шлагбаум",
+  "expected": "рішення 'open' < 500 мс",
+  "actual": "open, затримка 15 мс",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-01b",
+  "kind": "пристрій-openHAB",
+  "scenario": "Датчик місця -> openHAB: місце зайняте",
+  "expected": "Spot_A04=ON",
+  "actual": "Spot_A04=ON",
+  "status": "PASS",
+  "seconds": 4.1
+ },
+ {
+  "id": "IT-01c",
+  "kind": "openHAB-пристрій",
+  "scenario": "openHAB -> табло на в'їзді (команда через MQTT, retained)",
+  "expected": "табло 'ВІЛЬНО 29 ...' на пристрої",
+  "actual": "ВІЛЬНО 29 | A:15 B:8 E:4 D:2",
+  "status": "PASS",
+  "seconds": 4.3
+ },
+ {
+  "id": "IT-01d",
+  "kind": "пристрій-openHAB",
+  "scenario": "Виїзний шлагбаум -> openHAB: сесія і оплата",
+  "expected": "Last_Session з номером, Sessions/Revenue оновлені",
+  "actual": "IT0001AA, A04, 0 год 5 хв: 0 грн (паркування 0)",
+  "status": "PASS",
+  "seconds": 2.0
+ },
+ {
+  "id": "IT-02a",
+  "kind": "застосунок-openHAB-пристрій",
+  "scenario": "Застосунок водія -> REST openHAB -> правило -> MQTT retained -> карта",
+  "expected": "E04 заброньоване на карті",
+  "actual": "MQTT: так, карта: IT0002EV",
+  "status": "PASS",
+  "seconds": 0.1
+ },
+ {
+  "id": "IT-02b",
+  "kind": "наскрізний сценарій",
+  "scenario": "Водій з бронню приїхав: шлагбаум пускає, бронь закривається",
+  "expected": "Spot_E04=ON, 'бронь ... виконана'",
+  "actual": "Spot_E04=ON, 07:16 бронь E04 (IT0002EV) виконана - авто на місці | 0",
+  "status": "PASS",
+  "seconds": 8.0
+ },
+ {
+  "id": "IT-03",
+  "kind": "MQTT",
+  "scenario": "Retained-повідомлення: новий клієнт отримує стан 30 місць, статус openHAB і табло",
+  "expected": "30 + birth 'online' + табло",
+  "actual": "місць 30, openhab/status=так, табло=так",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-04",
+  "kind": "моніторинг",
+  "scenario": "Версії прошивок 33 пристроїв в openHAB = версіям на пристроях",
+  "expected": "0 розбіжностей",
+  "actual": "розбіжностей 0 []",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-05",
+  "kind": "моніторинг",
+  "scenario": "Усі 33 пристрої на зв'язку за heartbeat",
+  "expected": "Dev_Online=33",
+  "actual": "33, offline: немає",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06a",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає Occupancy_Pct щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "180 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06b",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає Free_Total щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "179 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06c",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає Revenue_Today щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "177 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06d",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає KPI_Uptime_Pct щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "178 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06e",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає KPI_Msgs_Min щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "180 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06f",
+  "kind": "persistence",
+  "scenario": "RRD4j зберігає Dev_Online щохвилини",
+  "expected": "точки кожні 60 с, без пропусків > 2 хв",
+  "actual": "178 точок за 30 хв, найбільший інтервал 10 с",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-06g",
+  "kind": "persistence",
+  "scenario": "Остання точка RRD4j збігається з поточним станом item",
+  "expected": "Free_Total=30",
+  "actual": "остання точка 30.0",
+  "status": "PASS",
+  "seconds": null
+ },
+ {
+  "id": "IT-07a",
+  "kind": "openHAB-шлюз",
+  "scenario": "Аномалія -> правило openHAB -> HTTP POST у шлюз алертів",
+  "expected": "алерт про B05 у шлюзі",
+  "actual": "B05: нереалістична напруга батареї 7.5 В (аномалія)",
+  "status": "PASS",
+  "seconds": 0.5
+ },
+ {
+  "id": "IT-07b",
+  "kind": "шлюз-email",
+  "scenario": "Шлюз -> SMTP -> поштова скринька адміністратора (Mailpit)",
+  "expected": "лист з темою про B05",
+  "actual": "[Паркуйся lot1] WARNING: B05: нереалістична напруга батареї 7.5 В (аномалія)",
+  "status": "PASS",
+  "seconds": 0.0
+ },
+ {
+  "id": "IT-07c",
+  "kind": "шлюз",
+  "scenario": "Канали Telegram і Pushover без токенів не ламають доставку email",
+  "expected": "telegram: 'не налаштовано', email: ok",
+  "actual": "{\"email\": \"ok\", \"telegram\": \"не налаштовано\"}",
+  "status": "PASS",
+  "seconds": null
+ }
+]

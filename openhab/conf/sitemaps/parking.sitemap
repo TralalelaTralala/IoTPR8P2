@@ -1,0 +1,201 @@
+sitemap parking label="Розумна парковка - диспетчер" {
+
+    Frame label="Зараз" {
+        Text item=Sim_Time_Text
+        Text item=Entry_Display
+        Text item=Free_Total     valuecolor=[==0="red", <=3="orange", >3="green"]
+        Text item=Occupancy_Pct  valuecolor=[>=90="red", >=70="orange", <70="green"]
+        Text item=Free_A         valuecolor=[==0="red", <=2="orange", >2="green"]
+        Text item=Free_B         valuecolor=[==0="red", <=1="orange", >1="green"]
+        Text item=Free_E         valuecolor=[==0="red", >0="green"]
+        Text item=Free_D         valuecolor=[==0="red", >0="green"]
+    }
+
+    Frame label="Стан системи" {
+        Text item=Dev_Online         label="Пристроїв на зв'язку [%d з 33]" valuecolor=[<33="red", ==33="green"]
+        Text item=Dev_Offline_List   valuecolor=[=="немає"="green", !="немає"="red"]
+        Text item=Alerts_Active      valuecolor=[>0="red", ==0="green"]
+        Text item=Alerts_Active_List valuecolor=[=="немає"="green", !="немає"="red"]
+        Text item=Alert_Last         label="Останній алерт адміністратору [%s]"
+        Text item=MQTT_Broker_Status
+        Text label="Пристрої: зв'язок, остання активність, прошивки" icon="network" {
+            Frame label="Зведення" {
+                Text item=Dev_Online
+                Text item=Dev_Offline_List
+                Text item=KPI_Uptime_Pct
+                Text item=MQTT_Broker_Status
+                Text item=Sim_Status
+                Text item=Dev_Total
+            }
+            Frame label="В'їзний шлагбаум" {
+                Text item=Dev_GATE_IN_Online    label="На зв'язку [MAP(online.map):%s]" valuecolor=[ON="green", OFF="red"]
+                Text item=Dev_GATE_IN_LastSeen  label="Остання активність [%1$tH:%1$tM:%1$tS]"
+                Text item=Dev_GATE_IN_FW        label="Прошивка [%s]"
+            }
+            Frame label="Виїзний шлагбаум" {
+                Text item=Dev_GATE_OUT_Online   label="На зв'язку [MAP(online.map):%s]" valuecolor=[ON="green", OFF="red"]
+                Text item=Dev_GATE_OUT_LastSeen label="Остання активність [%1$tH:%1$tM:%1$tS]"
+                Text item=Dev_GATE_OUT_FW       label="Прошивка [%s]"
+            }
+            Frame label="Табло на в'їзді" {
+                Text item=Dev_DISPLAY_Online    label="На зв'язку [MAP(online.map):%s]" valuecolor=[ON="green", OFF="red"]
+                Text item=Dev_DISPLAY_LastSeen  label="Остання активність [%1$tH:%1$tM:%1$tS]"
+                Text item=Dev_DISPLAY_FW        label="Прошивка [%s]"
+            }
+            Frame label="Датчики місць (30)" {
+                Group item=gSpotOnline   label="На зв'язку (online / offline)"
+                Group item=gDevLastSeen  label="Остання активність (last seen)"
+                Group item=gSpotBattery  label="Батареї"
+                Group item=gSpotRSSI     label="Радіосигнал"
+                Group item=gDevFW        label="Прошивки"
+            }
+        }
+        Text label="Алерти адміністратору (журнал, пошта)" icon="siren" {
+            Frame label="Зараз" {
+                Text item=Alerts_Active      valuecolor=[>0="red", ==0="green"]
+                Text item=Alerts_Active_List
+                Text item=Alert_Last
+            }
+            Frame label="Журнал алертів (повний текст)" {
+                Webview url="http://localhost:8095/view" height=12
+            }
+            Frame label="Статистика і доставка" {
+                Text item=Alerts_Total
+                Text item=Alerts_Critical
+                Text item=Alert_Gateway
+                Text item=Alert_Log
+            }
+            Frame label="Пошта адміністратора (Mailpit)" {
+                Webview url="http://localhost:8025" height=10
+            }
+        }
+        Text label="Аномалії даних" icon="error" {
+            Frame {
+                Text item=Anomaly_Last
+                Text item=Anomaly_Log
+                Text item=Anomaly_Total
+                Text item=Anomaly_Invalid
+                Text item=Anomaly_Jump
+                Text item=Anomaly_Flapping
+                Text item=Anomaly_NoData
+                Text item=Quarantined
+            }
+        }
+    }
+
+    Frame label="Тривоги майданчика" {
+        Text item=Alert_Full     valuecolor=[ON="red", OFF="green"]
+        Text item=Alert_Sensor   valuecolor=[ON="red", OFF="green"]
+        Text item=Alert_Battery  valuecolor=[ON="orange", OFF="green"]
+        Text item=Alert_Overstay valuecolor=[ON="orange", OFF="green"]
+        Text item=Alert_Details
+        Text item=Turned_Away
+    }
+
+    Frame label="Бронювання" {
+        Input  item=Reserve_Spot   label="1. Місце (наприклад E02)"
+        Input  item=Reserve_Plate  label="2. Номер авто"
+        Switch item=Reserve_Go     label="3. Підтвердити" mappings=[ON="Забронювати"]
+        Text   item=Reserve_Result valuecolor=[=="-"="gray"]
+        Text   item=Reserve_Active
+        Text   item=Reservations_Today
+    }
+
+    Frame label="Карта парковки" {
+        Webview url="http://localhost:8099/map" height=18
+    }
+
+    Frame label="KPI та метрики системи" {
+        Text item=KPI_Uptime_Pct    valuecolor=[>=99="green", >=95="orange", <95="red"]
+        Text item=KPI_Msgs_Min
+        Text item=KPI_Events_Hour
+        Text item=KPI_Avg_Occupancy
+        Text item=KPI_Occ_Trend
+        Text label="Усі KPI і тренди" icon="line" {
+            Frame label="Надійність" {
+                Text item=KPI_Uptime_Pct
+                Text item=Dev_Online
+                Text item=Anomaly_Total
+                Text item=Quarantined
+                Text item=Alerts_Total
+                Text item=Alerts_Critical
+            }
+            Frame label="Навантаження" {
+                Text item=KPI_Msgs_Min
+                Text item=KPI_Msg_Trend
+                Text item=KPI_Msgs_Total
+                Text item=KPI_Events_Hour
+                Text item=KPI_Events_Total
+                Text item=KPI_Rule_ms
+            }
+            Frame label="Середні значення" {
+                Text item=KPI_Avg_Occupancy
+                Text item=KPI_Occ_Trend
+                Text item=Avg_Duration
+                Text item=Revenue_Today
+                Text item=KPI_Avg_Battery
+                Text item=KPI_Avg_RSSI
+                Text item=KPI_FW_v2_Pct
+            }
+            Frame label="Тренд: пристрої на зв'язку і повідомлення за хвилину" {
+                Chart item=gChartHealth    period=h refresh=30000 legend=true
+            }
+            Frame label="Тренд: заповненість, %" {
+                Chart item=Occupancy_Pct   period=h refresh=30000
+            }
+            Frame label="Тренд: uptime пристроїв, %" {
+                Chart item=KPI_Uptime_Pct  period=h refresh=30000
+            }
+            Frame label="Тренд: середня напруга батарей, В" {
+                Chart item=KPI_Avg_Battery period=h refresh=60000
+            }
+            Frame label="Тренд: час обробки повідомлення датчика, мс (піки - стрес-тест)" {
+                Chart item=KPI_Rule_ms     period=h refresh=30000
+            }
+        }
+    }
+
+    Frame label="Сесії та оплата" {
+        Text item=Last_Session
+        Text item=Last_Fee
+        Text item=Revenue_Today
+        Text item=Revenue_Prev
+        Text item=Sessions_Today
+        Text item=Avg_Duration
+        Text item=Entries_Today
+        Text item=Denied_Today  valuecolor=[>0="orange"]
+        Text item=NoShow_Today
+    }
+
+    Frame label="Графіки" {
+        Chart item=gChartFree    period=h refresh=30000 legend=true
+        Chart item=gChartMoney   period=h refresh=30000 legend=true
+    }
+
+    Frame label="Датчики місць і адміністрування" {
+        Group item=gSpotsA
+        Group item=gSpotsB
+        Group item=gSpotsE
+        Group item=gSpotsD
+        Text label="Адміністрування: OTA-оновлення, стрес-тест, журнал подій" icon="settings" {
+            Frame label="OTA-оновлення" {
+                Text item=OTA_Summary
+                Text item=KPI_FW_v2_Pct
+                Text item=OTA_Campaign
+                Text item=OTA_Last
+                Text item=OTA_Done
+                Text item=OTA_Failed  valuecolor=[>0="orange"]
+                Text item=OTA_Log
+            }
+            Frame label="Стрес-тест" {
+                Text item=Stress_Received
+                Text item=Stress_Rate
+                Text item=Stress_Rejected
+            }
+            Frame label="Журнал подій парковки" {
+                Text item=Event_Log
+                Text item=Sim_Time
+            }
+        }
+    }
+}

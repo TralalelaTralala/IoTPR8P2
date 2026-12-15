@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Юзабіліті-тест диспетчерської</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#1d2433; --muted:#5d6779; --accent:#2b6cb0; --line:#dfe4ec; --ok:#2f855a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 28px 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+  label.f { display:block; font-weight:600; margin-bottom:6px; }
+  input[type=text], input[type=number], textarea, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:70px; }
+  .scale { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+  .scale span.end { color:var(--muted); font-size:13px; }
+  .scale label { display:flex; flex-direction:column; align-items:center; font-size:13px; cursor:pointer; min-width:38px; }
+  .task-row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-top:8px; }
+  @media (max-width: 600px) { .task-row { grid-template-columns: 1fr; } }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:12px 22px; font:inherit; font-weight:600; cursor:pointer; }
+  #done { display:none; color:var(--ok); font-weight:600; margin-top:14px; }
+  .num { color:var(--accent); font-weight:700; margin-right:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Юзабіліті-тест: диспетчерська «Паркуйся»</h1>
+  <p class="lead">Дякуємо, що допомагаєте. Спочатку виконайте 5 завдань у диспетчерській
+    (<b>http://localhost:8089/basicui/app?sitemap=parking</b>), потім заповніть анкету. Оцінюємо інтерфейс, а не вас.</p>
+
+  <form id="f">
+    <div class="card">
+      <label class="f">Учасник (ім'я або код, наприклад У1)</label>
+      <input type="text" name="participant" required>
+      <label class="f" style="margin-top:10px">Версія інтерфейсу, яку тестували</label>
+      <select name="round"><option value="v2">v2 (поточна)</option><option value="v1">v1 (до виправлень)</option></select>
+      <label class="f" style="margin-top:10px">Роль, яку ви уявляли під час тесту</label>
+      <select name="role">
+        <option>Оператор / диспетчер парковки</option>
+        <option>Власник парковки</option>
+        <option>Адміністратор системи</option>
+        <option>Водій</option>
+      </select>
+      <label class="f" style="margin-top:10px">Наскільки часто ви користуєтесь подібними панелями (розумний дім, моніторинг)?</label>
+      <select name="experience">
+        <option>Ніколи</option><option>Іноді</option><option>Регулярно</option><option>Це моя робота</option>
+      </select>
+    </div>
+
+    <h2>Частина 1. Завдання</h2>
+    <div id="tasks"></div>
+
+    <h2>Частина 2. Шкала зручності SUS</h2>
+    <p class="lead">1 - зовсім не згоден, 5 - повністю згоден.</p>
+    <div id="sus"></div>
+
+    <h2>Частина 3. Відгук</h2>
+    <div class="card">
+      <label class="f">Що було найзручніше?</label>
+      <textarea name="liked"></textarea>
+      <label class="f" style="margin-top:10px">Що заважало, де ви загубились або помилились?</label>
+      <textarea name="problems"></textarea>
+      <label class="f" style="margin-top:10px">Що б ви додали або змінили в першу чергу?</label>
+      <textarea name="suggestions"></textarea>
+    </div>
+
+    <button type="submit">Надіслати відповідь</button>
+    <div id="done">Відповідь збережено. Дякуємо!</div>
+  </form>
+</main>
+<script>
+const TASKS = [
+  "Т1. Знайдіть, скільки зараз вільних місць для електромобілів (зона E).",
+  "Т2. Забронюйте місце E02 для авто AA1234BC.",
+  "Т3. З'ясуйте, чи є зараз пристрої без зв'язку, і назвіть їх.",
+  "Т4. Знайдіть, коли востаннє виходив на зв'язок в'їзний шлагбаум і яка в нього прошивка.",
+  "Т5. Знайдіть останній алерт, надісланий адміністратору, і поясніть, що сталося."
+];
+const SUS = [
+  "Я думаю, що хотів би користуватися цією системою часто.",
+  "Система здалася мені надмірно складною.",
+  "Система була простою у використанні.",
+  "Мені знадобилася б допомога технічного спеціаліста, щоб користуватися системою.",
+  "Різні функції системи добре поєднані між собою.",
+  "У системі забагато непослідовності.",
+  "Більшість людей дуже швидко навчаться користуватися цією системою.",
+  "Користуватися системою було дуже незручно.",
+  "Я почувався впевнено, користуючись системою.",
+  "Мені довелося багато чого вивчити, перш ніж почати працювати з системою."
+];
+const scale = (name, n, left, right) =>
+  `<div class="scale"><span class="end">${left}</span>` +
+  Array.from({length:n}, (_, i) => `<label><input type="radio" name="${name}" value="${i+1}" required>${i+1}</label>`).join("") +
+  `<span class="end">${right}</span></div>`;
+document.getElementById("tasks").innerHTML = TASKS.map((t, i) => `
+  <div class="card"><div><span class="num"></span>${t}</div>
+    <div class="task-row">
+      <div><label class="f">Результат</label>
+        <select name="t${i+1}_result"><option value="success">Виконав сам</option><option value="hint">З підказкою</option><option value="fail">Не виконав</option></select></div>
+      <div><label class="f">Час, с</label><input type="number" name="t${i+1}_time" min="0" step="1"></div>
+      <div><label class="f">Складність (1 легко - 5 важко)</label>${scale(`t${i+1}_difficulty`, 5, "", "")}</div>
+    </div>
+    <label class="f" style="margin-top:8px">Коментар спостерігача (де шукав, що натискав)</label>
+    <input type="text" name="t${i+1}_note">
+  </div>`).join("");
+document.getElementById("sus").innerHTML = SUS.map((q, i) => `
+  <div class="card"><div><span class="num">${i+1}.</span>${q}</div>${scale(`sus${i+1}`, 5, "не згоден", "згоден")}</div>`).join("");
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  const r = await fetch("/api/survey", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+  if (r.ok) { document.getElementById("done").style.display = "block"; e.target.reset(); window.scrollTo(0, 0); }
+});
+</script>
+</body>
+</html>

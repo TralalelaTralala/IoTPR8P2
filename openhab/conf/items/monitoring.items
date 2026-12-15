@@ -1,0 +1,63 @@
+// Практична 8, частина 2: моніторинг пристроїв, аномалії, алерти, KPI, OTA і стрес-тест.
+
+Group gDevOnline        "Зв'язок усіх пристроїв"
+Group gDevLastSeen      "Остання активність пристроїв"
+Group gDevFW            "Прошивки пристроїв"
+Group gGatewayOnline    "Шлагбауми і табло: зв'язок"
+Group gGatewayLastSeen  "Шлагбауми і табло: остання активність"
+Group gGatewayFW        "Шлагбауми і табло: прошивки"
+Group gStress           "Стрес-пристрої"
+Group gKPI              "KPI"
+Group gChartHealth      "Пристрої на зв'язку і повідомлення"
+
+// ---------------- моніторинг стану пристроїв ----------------
+Number Dev_Total          "Пристроїв усього [%d]"                     <network>
+Number Dev_Online         "Пристроїв на зв'язку [%d]"                 <network>  (gKPI, gChartHealth)
+String Dev_Offline_List   "Без зв'язку [%s]"                          <network>
+String MQTT_Broker_Status "Брокер MQTT [%s]"                          <network>
+
+// ---------------- аномалії ----------------
+Number Anomaly_Total      "Аномалій за весь час [%d]"                 <error>    (gKPI)
+Number Anomaly_Invalid    "Некоректні / нереалістичні значення [%d]"  <error>
+Number Anomaly_Jump       "Різкі стрибки показників [%d]"             <error>
+Number Anomaly_Flapping   "Брязкіт датчика (часте перемикання) [%d]"  <error>
+Number Anomaly_NoData     "Немає даних довше норми [%d]"              <error>
+Number Quarantined        "Відкинуто повідомлень (карантин) [%d]"     <error>    (gKPI)
+String Anomaly_Last       "Остання аномалія [%s]"                     <error>
+String Anomaly_Log        "Журнал аномалій [%s]"                      <text>
+
+// ---------------- алерти адміністратору ----------------
+Number Alerts_Total       "Алертів надіслано [%d]"                    <siren>    (gKPI)
+Number Alerts_Critical    "Критичних [%d]"                            <siren>
+Number Alerts_Active      "Активних проблем [%d]"                     <siren>
+String Alerts_Active_List "Що саме зараз не так [%s]"                <siren>
+String Alert_Last         "Останній алерт [%s]"                       <siren>
+String Alert_Log          "Журнал алертів [%s]"                       <text>
+String Alert_Gateway      "Доставка алертів [%s]"                     <network>
+
+// ---------------- KPI і метрики системи ----------------
+Number KPI_Uptime_Pct     "Uptime пристроїв [%.2f %%]"                <line>     (gKPI, gHistory)
+Number KPI_Msgs_Min       "Повідомлень від пристроїв за хвилину [%d]" <line>     (gKPI, gHistory, gChartHealth)
+Number KPI_Msgs_Total     "Повідомлень за весь час [%d]"              <line>     (gKPI)
+Number KPI_Events_Total   "Подій системи за весь час [%d]"            <line>     (gKPI)
+Number KPI_Events_Hour    "Подій за останню годину [%d]"              <line>     (gKPI, gHistory)
+Number KPI_Avg_Occupancy  "Середня заповненість за годину [%.1f %%]"  <line>     (gKPI)
+Number KPI_Avg_Battery    "Середня напруга батарей [%.3f V]"          <battery>  (gKPI, gHistory)
+Number KPI_Avg_RSSI       "Середній RSSI [%.1f dBm]"                  <network>  (gKPI, gHistory)
+String KPI_Occ_Trend      "Тренд заповненості (15 хв) [%s]"           <line>
+String KPI_Msg_Trend      "Тренд повідомлень (15 хв) [%s]"            <line>
+Number KPI_FW_v2_Pct      "Пристроїв на прошивці 2.x [%.0f %%]"       <settings> (gKPI, gHistory)
+Number KPI_Rule_ms        "Час обробки повідомлення датчика [%.2f мс]" <line>    (gKPI, gHistory)
+
+// ---------------- OTA ----------------
+String OTA_Campaign       "Кампанія OTA [%s]"                         <settings>
+String OTA_Summary        "Версії прошивок [%s]"                      <settings>
+String OTA_Last           "Остання подія OTA [%s]"                    <settings>
+String OTA_Log            "Журнал OTA [%s]"                           <text>
+Number OTA_Done           "Оновлено успішно [%d]"                     <settings>
+Number OTA_Failed         "Помилок / відкатів [%d]"                   <settings>
+
+// ---------------- стрес-тест ----------------
+Number Stress_Received    "Стрес-тест: отримано повідомлень [%d]"     <line>
+Number Stress_Rate        "Стрес-тест: повідомлень за секунду [%.1f]" <line>     (gHistory)
+Number Stress_Rejected    "Стрес-тест: відкинуто некоректних [%d]"    <line>

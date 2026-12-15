@@ -1,0 +1,17 @@
+[
+ {
+  "wave": "manual",
+  "devices": [
+   "E01"
+  ],
+  "ok": [
+   "E01"
+  ],
+  "failed": {},
+  "fail_rate": 0.0,
+  "max_fail": 0.0,
+  "new_invalid": 0.0,
+  "avg_s": 10.0,
+  "passed": true
+ }
+]

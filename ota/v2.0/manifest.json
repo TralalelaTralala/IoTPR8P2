@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "packages": {
+    "spot": {
+      "file": "v2.0/parking-sensor-2.0.0.bin",
+      "size": 98304,
+      "sha256": "35a4a714aa322d192b2290b27ef1a6c72001afd535053a1fd88f231ed46b736e"
+    },
+    "gate": {
+      "file": "v2.0/gate-controller-2.0.0.bin",
+      "size": 196608,
+      "sha256": "51234df598736e8ddc9497db8ce897aac13f8d05cbe716b56a6c6b449d9ee8b6"
+    },
+    "display": {
+      "file": "v2.0/display-controller-2.0.0.bin",
+      "size": 131072,
+      "sha256": "6ef1ac25cbc0a0e4c333531beedcd1ca243be0f515a412240742f2b29b2bc11a"
+    }
+  },
+  "config": {
+    "payload_schema": 2,
+    "heartbeat_s": 45
+  },
+  "min_server": "openHAB rules з підтримкою схеми v1 і v2 (parking-lib.normalizeSpot)"
+}
